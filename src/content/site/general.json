@@ -1,12 +1,12 @@
 {
-  "hero_image": "/images/hero-xmas.jpg",
-  "hero_image_caption": "DECEMBER, 2026",
-  "hero_image_credit": "35MM FILM · PHOTO BY 현진현",
-  "hero_eyebrow": "ISSUE Nº 025 — A WEEKLY LETTER",
-  "hero_title_line1": "서두르지 않아도",
-  "hero_title_line2": "해는 넘어갑니다.",
-  "hero_title_line3": "내년에도 여기 있을게요.",
-  "hero_subtitle": "12월호. 밤이 가장 긴 달 — [이번 달까지만]이라는 말이 많은 연말, 민정미와 사랑지사의 보험 테라피스트들이 천천히 한 해를 넘깁니다.",
+  "hero_image": "/images/hero-vol042-newyear.jpg",
+  "hero_image_caption": "JANUARY, 2027",
+  "hero_image_credit": "2027 · NEW YEAR ISSUE",
+  "hero_eyebrow": "VOL. 042 — A WEEKLY LETTER",
+  "hero_title_line1": "거창하지 않아도",
+  "hero_title_line2": "괜찮은 시작.",
+  "hero_title_line3": "올해도 여기 있을게요.",
+  "hero_subtitle": "2027년 1월 새해호. 서랍 속 증권, 미뤄 둔 검진, 안부 한 줄 — 새 출발에 먼저 챙기면 좋은 세 가지를 충무로에서 전해 드립니다.",
   "since_year": "2006",
   "about_portrait": "/images/min.jpg",
   "about_caption": "MIN JUNG MI · 신한금융플러스 사랑지사 지사장 · 2026",
@@ -23,6 +23,6 @@
   "main_video_date": "2026·02·18",
   "main_video_length": "1:56",
   "main_video_description": "반려동물 한 번 아프면 수백만 원이 훅 빠져나갑니다. 실손처럼 쓰는 펫보험의 구조 — 체크해야 할 한계, 자기부담, 갱신 주기까지. 1분 56초 안에 정리합니다.",
-  "hero_image_alt": "흐린 겨울 하늘 아래 붉은 벽돌 성당과 초록 첨탑",
-  "snow": true
+  "hero_image_alt": "맑은 새해 아침 햇살이 비추는 충무로 붉은 벽돌 지붕과 남산타워",
+  "snow": false
 }
