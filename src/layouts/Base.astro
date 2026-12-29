@@ -1,0 +1,209 @@
+---
+import '../styles/global.css';
+import siteGeneral from '../content/site/general.json';
+
+export interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = '민정미의 보험테라피 — Insurance Therapy',
+  description = '충무로에서, 보험 테라피스트들 민정미와 동료들이 전하는 주간 편지와 이야기.',
+} = Astro.props;
+
+// 링크 미리보기(카카오톡·문자 등) 사진 = 그달 히어로 사진
+const ogImage = new URL(siteGeneral.hero_image || '/images/og-min.jpg', 'https://minjungmi.kr').href;
+const ogImageAlt = (siteGeneral as any).hero_image_alt || '민정미의 보험테라피';
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://minjungmi.kr');
+
+// 구조화 데이터 (JSON-LD) — AI 검색·검색엔진이 '민정미'가 누구인지 기계적으로 읽는 부분
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': 'https://minjungmi.kr/#minjungmi',
+      name: '민정미',
+      alternateName: ['Min Jung Mi', '민쌤'],
+      jobTitle: '지사장',
+      description:
+        '서울 충무로 신한금융플러스 사랑지사 지사장. 2006년부터 20년 경력의 보험 전문가이자 MDRT COT 회원. 『보험 테라피스트 민정미 씨 이야기』 저자. 사랑지사의 보험 테라피스트 팀과 함께 주간 편지 「민쌤 레터」를 발행한다.',
+      image: 'https://minjungmi.kr/images/og-min.jpg',
+      url: 'https://minjungmi.kr/',
+      telephone: '+82-10-5023-9420',
+      email: 'mjm44600@naver.com',
+      worksFor: { '@id': 'https://minjungmi.kr/#agency' },
+      memberOf: {
+        '@type': 'Organization',
+        name: 'MDRT (Million Dollar Round Table)',
+        url: 'https://mdrtkorea.org/',
+      },
+      knowsAbout: [
+        { '@id': 'https://minjungmi.kr/#insurancetherapy' },
+        '보험 설계', '보험 리모델링', '보장분석', '생명보험', '재정 설계', '보험 상담',
+      ],
+      sameAs: [
+        'https://www.youtube.com/@보험테라피-min',
+        'https://www.instagram.com/minssem_insuretherapy/',
+        'https://mdrtkorea.org/membership/searchMemberView?mem_id=25214',
+        'https://www.businesskorea.co.kr/news/articleView.html?idxno=262665',
+        'https://brunch.co.kr/@oldmarx/1292',
+        'https://brunch.co.kr/@oldmarx/1297',
+        'https://product.kyobobook.co.kr/detail/S000219084109',
+        'https://www.yes24.com/product/goods/175911002',
+        'https://store.kyobobook.co.kr/person/detail/1121743501',
+      ],
+    },
+    {
+      '@type': 'DefinedTerm',
+      '@id': 'https://minjungmi.kr/#insurancetherapy',
+      name: '보험테라피',
+      alternateName: 'Insurance Therapy',
+      description:
+        '보험을 상품 판매가 아니라 치료처럼 다루는 상담 방식. 고객의 삶을 이해하고, 기존 보장을 분석하고, 필요한 보장을 설계하고, 이후를 케어하는 과정 전체를 뜻한다. 신한금융플러스 사랑지사 지사장 민정미가 만든 개념이자 브랜드.',
+    },
+    {
+      '@type': 'InsuranceAgency',
+      '@id': 'https://minjungmi.kr/#agency',
+      name: '신한금융플러스 사랑지사',
+      description:
+        '서울 중구 충무로, 충무로역 2번 출구 인근의 보험 상담 지사. 2006년부터 20년간 충무로에서 활동. 지사장 민정미와 보험 테라피스트들이 일한다.',
+      url: 'https://minjungmi.kr/',
+      telephone: '+82-10-5023-9420',
+      email: 'mjm44600@naver.com',
+      foundingDate: '2006',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '충무로',
+        addressLocality: '중구',
+        addressRegion: '서울',
+        addressCountry: 'KR',
+      },
+      parentOrganization: { '@type': 'Organization', name: '신한금융플러스' },
+      founder: { '@id': 'https://minjungmi.kr/#minjungmi' },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': 'https://minjungmi.kr/#website',
+      name: '민정미의 보험테라피',
+      alternateName: 'Insurance Therapy',
+      url: 'https://minjungmi.kr/',
+      inLanguage: 'ko',
+      publisher: { '@id': 'https://minjungmi.kr/#minjungmi' },
+    },
+    {
+      '@type': 'Book',
+      name: '보험 테라피스트 민정미 씨 이야기',
+      author: { '@id': 'https://minjungmi.kr/#minjungmi' },
+      url: 'https://product.kyobobook.co.kr/detail/S000219084109',
+      datePublished: '2026',
+      inLanguage: 'ko',
+    },
+  ],
+};
+---
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonicalURL} />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+
+  <!-- 구조화 데이터 — Person(민정미) + InsuranceAgency + WebSite + Book -->
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <!-- Open Graph / 링크 미리보기 — 항상 민정미 지사장 사진 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="민정미의 보험테라피" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content="https://minjungmi.kr/" />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:secure_url" content={ogImage} />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:alt" content={ogImageAlt} />
+  <meta property="og:locale" content="ko_KR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImage} />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com/" />
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Netlify Identity (for Decap CMS admin login) -->
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js" defer></script>
+</head>
+<body>
+  <slot />
+
+  {(siteGeneral as any).snow && (
+    <Fragment>
+      <canvas id="snow" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;"></canvas>
+      <script is:inline>
+        (function () {
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          var c = document.getElementById('snow'); if (!c) return;
+          var x = c.getContext('2d'), W, H, D, flakes = [];
+          function size() {
+            D = Math.min(window.devicePixelRatio || 1, 2);
+            W = window.innerWidth; H = window.innerHeight;
+            c.width = W * D; c.height = H * D; x.setTransform(D, 0, 0, D, 0, 0);
+          }
+          function make(top) {
+            var r = Math.random() * 2.8 + 1.6;
+            return { x: Math.random() * W, y: top ? -10 : Math.random() * H, r: r,
+                     s: r * 0.28 + 0.25, a: Math.random() * Math.PI * 2, w: Math.random() * 0.6 + 0.2,
+                     o: Math.random() * 0.35 + 0.6 };
+          }
+          size();
+          var N = W < 700 ? 45 : 90;
+          for (var i = 0; i < N; i++) flakes.push(make(false));
+          window.addEventListener('resize', size);
+          var last = 0;
+          function tick(t) {
+            var dt = Math.min((t - last) / 16.7, 3); last = t;
+            x.clearRect(0, 0, W, H);
+            for (var i = 0; i < flakes.length; i++) {
+              var f = flakes[i];
+              f.a += 0.01 * dt; f.y += f.s * dt; f.x += Math.sin(f.a) * f.w * dt * 0.5;
+              if (f.y > H + 10 || f.x < -20 || f.x > W + 20) { flakes[i] = make(true); continue; }
+              x.beginPath(); x.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              x.fillStyle = 'rgba(255,255,255,' + f.o + ')';
+              x.shadowColor = 'rgba(90,105,130,0.55)'; x.shadowBlur = f.r * 2.2;
+              x.fill();
+            }
+            if (!document.hidden) requestAnimationFrame(tick);
+          }
+          document.addEventListener('visibilitychange', function () { if (!document.hidden) requestAnimationFrame(function (t) { last = t; tick(t); }); });
+          requestAnimationFrame(function (t) { last = t; tick(t); });
+        })();
+      </script>
+    </Fragment>
+  )}
+
+  <script is:inline>
+    // Decap CMS redirect from #invite_token
+    if (window.netlifyIdentity) {
+      window.netlifyIdentity.on('init', function (user) {
+        if (!user) {
+          window.netlifyIdentity.on('login', function () {
+            document.location.href = '/admin/';
+          });
+        }
+      });
+    }
+  </script>
+</body>
+</html>
