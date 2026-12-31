@@ -63,11 +63,12 @@ const voiceKey = entry.data.voice_member || 'minjungmi';
 const v = voiceMembers[voiceKey] || voiceMembers.minjungmi;
 const voiceQuote = (entry.data.voice_quote || DEFAULT_VOICE_QUOTE).trim();
 
-// 다른 호수 이동
+// 다른 호수 이동 — '이 호수와 그 이전 호수'만 보여준다.
+// (미래 회차가 추가돼도 이미 발행한 /vol/042/ 페이지는 1바이트도 바뀌지 않는다)
 const allWeeklies = (await getCollection('weekly')).sort((a, b) => a.data.vol - b.data.vol);
 const idx = allWeeklies.findIndex((w) => w.data.vol === entry.data.vol);
 const older = idx > 0 ? allWeeklies[idx - 1] : null;
-const newer = idx >= 0 && idx < allWeeklies.length - 1 ? allWeeklies[idx + 1] : null;
+const archived = allWeeklies.filter((w) => w.data.vol <= entry.data.vol).slice().reverse();
 ---
 
 <Base title={pageTitle} description={description} ogImage={ogImage} ogImageAlt={heroAlt} ogUrl={ogUrl} ogType="article" snow={snow}>
@@ -198,17 +199,16 @@ const newer = idx >= 0 && idx < allWeeklies.length - 1 ? allWeeklies[idx + 1] : 
       <div class="vol-nav-row">
         <a class="ghost-link" href="/">← 홈으로</a>
         {older && <a class="ghost-link" href={`/vol/${pad3(older.data.vol)}/`}>{`← VOL. ${pad3(older.data.vol)} ${older.data.title}`}</a>}
-        {newer && <a class="ghost-link" href={`/vol/${pad3(newer.data.vol)}/`}>{`VOL. ${pad3(newer.data.vol)} ${newer.data.title} →`}</a>}
       </div>
     </div>
 
     <div class="archive vol-archive reveal visible" id="archive">
       <div class="archive-head">
         <h4>PAST LETTERS · 지난 편지들</h4>
-        <div class="meta">{`VOL. ${pad3(allWeeklies[0].data.vol)} → ${pad3(allWeeklies[allWeeklies.length - 1].data.vol)} · ${allWeeklies.length} LETTERS`}</div>
+        <div class="meta">{`VOL. ${pad3(archived[archived.length - 1].data.vol)} → ${pad3(archived[0].data.vol)} · ${archived.length} LETTERS`}</div>
       </div>
       <div class="archive-list">
-        {allWeeklies.slice().reverse().map((w) => (
+        {archived.map((w) => (
           <a class:list={["archive-item", { "is-current": w.data.vol === entry.data.vol }]} href={`/vol/${pad3(w.data.vol)}/`} aria-current={w.data.vol === entry.data.vol ? 'page' : undefined}>
             <span class="num">{`N°${pad3(w.data.vol)}`}</span>
             <span class="title">{w.data.title}</span>

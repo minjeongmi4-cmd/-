@@ -21,7 +21,6 @@ const press = (await getCollection('press')).sort(
 // 각자의 전용 페이지(/vol/042/ ...)와 아래 '새 편지' 링크로만 이어진다.
 const ROOT_CUTOFF = new Date('2026-12-18T23:59:59+09:00');
 const rootWeeklies = weekly.filter((entry) => entry.data.date.valueOf() <= ROOT_CUTOFF.valueOf());
-const newerWeeklies = weekly.filter((entry) => entry.data.date.valueOf() > ROOT_CUTOFF.valueOf());
 const latestWeekly  = rootWeeklies[0];
 const pastWeeklies  = rootWeeklies.slice(1, 7);
 const currentIssue  = monthly[0];
@@ -448,13 +447,10 @@ const voiceMembers: Record<string, { name: string; no: string; role?: string; ye
           </a>
         ))}
       </div>
-      {newerWeeklies.length > 0 && (
-        <div class="archive-newer">
-          {newerWeeklies.map((entry) => (
-            <a class="archive-new-link" href={`/vol/${pad3(entry.data.vol)}/`}>{`새 편지 · VOL. ${pad3(entry.data.vol)} ${entry.data.title} →`}</a>
-          ))}
-        </div>
-      )}
+      <!-- 새 편지 링크는 VOL. 042 하나로 고정 — 앞으로 VOL. 043+를 추가해도 이 루트는 1바이트도 바뀌지 않는다 -->
+      <div class="archive-newer">
+        <a class="archive-new-link" href="/vol/042/">새 편지 · VOL. 042 새해 새 출발 →</a>
+      </div>
     </div>
 
     <!-- 편지 모음 책 내려받기 -->
