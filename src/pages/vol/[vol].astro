@@ -193,14 +193,14 @@ const newer = idx >= 0 && idx < allWeeklies.length - 1 ? allWeeklies[idx + 1] : 
       <button type="button" class="ghost-link vol-print-btn" id="volPrintBtn">이 편지 인쇄하기</button>
     </div>
 
-    <!-- 다른 호수 이동 -->
-    <nav class="vol-nav reveal visible" aria-label="다른 호수 이동">
+    <!-- 다른 호수 이동 (전역 nav 스타일과 충돌하지 않게 div로 둔다) -->
+    <div class="vol-nav reveal visible" role="navigation" aria-label="다른 호수 이동">
       <div class="vol-nav-row">
         <a class="ghost-link" href="/">← 홈으로</a>
         {older && <a class="ghost-link" href={`/vol/${pad3(older.data.vol)}/`}>{`← VOL. ${pad3(older.data.vol)} ${older.data.title}`}</a>}
         {newer && <a class="ghost-link" href={`/vol/${pad3(newer.data.vol)}/`}>{`VOL. ${pad3(newer.data.vol)} ${newer.data.title} →`}</a>}
       </div>
-    </nav>
+    </div>
 
     <div class="archive vol-archive reveal visible" id="archive">
       <div class="archive-head">
