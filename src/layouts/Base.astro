@@ -5,16 +5,27 @@ import siteGeneral from '../content/site/general.json';
 export interface Props {
   title?: string;
   description?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogUrl?: string;
+  ogType?: string;
+  snow?: boolean;
 }
 
 const {
   title = '민정미의 보험테라피 — Insurance Therapy',
   description = '충무로에서, 보험 테라피스트들 민정미와 동료들이 전하는 주간 편지와 이야기.',
+  ogImage: ogImageProp,
+  ogImageAlt: ogImageAltProp,
+  ogUrl = 'https://minjungmi.kr/',
+  ogType = 'website',
+  snow = Boolean((siteGeneral as any).snow),
 } = Astro.props;
 
-// 링크 미리보기(카카오톡·문자 등) 사진 = 그달 히어로 사진
-const ogImage = new URL(siteGeneral.hero_image || '/images/og-min.jpg', 'https://minjungmi.kr').href;
-const ogImageAlt = (siteGeneral as any).hero_image_alt || '민정미의 보험테라피';
+// 링크 미리보기(카카오톡·문자 등) 사진 — 기본은 루트의 12/18 히어로 사진,
+// 회차별 페이지(/vol/042/ 등)는 회차 고정 표지 사진을 Props로 넘긴다.
+const ogImage = new URL(ogImageProp || siteGeneral.hero_image || '/images/og-min.jpg', 'https://minjungmi.kr').href;
+const ogImageAlt = ogImageAltProp || (siteGeneral as any).hero_image_alt || '민정미의 보험테라피';
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://minjungmi.kr');
 
@@ -120,11 +131,11 @@ const jsonLd = {
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
   <!-- Open Graph / 링크 미리보기 — 항상 민정미 지사장 사진 -->
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content={ogType} />
   <meta property="og:site_name" content="민정미의 보험테라피" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:url" content="https://minjungmi.kr/" />
+  <meta property="og:url" content={ogUrl} />
   <meta property="og:image" content={ogImage} />
   <meta property="og:image:secure_url" content={ogImage} />
   <meta property="og:image:type" content="image/jpeg" />
@@ -148,7 +159,7 @@ const jsonLd = {
 <body>
   <slot />
 
-  {(siteGeneral as any).snow && (
+  {snow && (
     <Fragment>
       <canvas id="snow" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;"></canvas>
       <script is:inline>

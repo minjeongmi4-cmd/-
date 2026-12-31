@@ -16,8 +16,14 @@ const press = (await getCollection('press')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 
-const latestWeekly  = weekly[0];
-const pastWeeklies  = weekly.slice(1, 7);
+// 루트 `/`는 2026-12-18 발송분(VOL. 041)에 고정한다.
+// 2026-12-18 이후 회차(VOL. 042 ...)는 루트의 히어로·대표 편지를 절대 덮어쓰지 않고,
+// 각자의 전용 페이지(/vol/042/ ...)와 아래 '새 편지' 링크로만 이어진다.
+const ROOT_CUTOFF = new Date('2026-12-18T23:59:59+09:00');
+const rootWeeklies = weekly.filter((entry) => entry.data.date.valueOf() <= ROOT_CUTOFF.valueOf());
+const newerWeeklies = weekly.filter((entry) => entry.data.date.valueOf() > ROOT_CUTOFF.valueOf());
+const latestWeekly  = rootWeeklies[0];
+const pastWeeklies  = rootWeeklies.slice(1, 7);
 const currentIssue  = monthly[0];
 const pastIssues    = monthly.slice(1);
 
@@ -157,7 +163,7 @@ const voiceMembers: Record<string, { name: string; no: string; role?: string; ye
   <div class="hero-index reveal">
     <div class="hero-index-head">
       <span class="hero-index-label">◦ INDEX · 이번 호 목차 · IN THIS ISSUE</span>
-      <span class="hero-index-vol">VOL. {pad3(latestWeekly.data.vol)} — WINTER 2027</span>
+      <span class="hero-index-vol">VOL. {pad3(latestWeekly.data.vol)} — AUTUMN 2026</span>
     </div>
     <ol class="hero-index-list">
       <li>
@@ -265,7 +271,7 @@ const voiceMembers: Record<string, { name: string; no: string; role?: string; ye
       <span class="m-sep"></span>
       <span>{m.issue_month}</span>
       <span class="m-sep"></span>
-      <span>WINTER SPECIAL</span>
+      <span>AUTUMN SPECIAL</span>
     </div>
     <h3 class="monthly-cover-title">
       {tParts.lead && <Fragment><span class="em">{tParts.lead}</span> {tParts.rest}</Fragment>}
@@ -404,7 +410,7 @@ const voiceMembers: Record<string, { name: string; no: string; role?: string; ye
     {latestWeekly && (
       <article class="letter-featured reveal">
         <div class="letter-stamp">Latest · This Week</div>
-        <div class="letter-vol-badge">{`VOL. ${pad3(latestWeekly.data.vol)} · ${fmtDate(latestWeekly.data.date)}`}</div>
+        <a class="letter-vol-badge" href={`/vol/${pad3(latestWeekly.data.vol)}/`} aria-label={`VOL. ${pad3(latestWeekly.data.vol)} 전용 페이지`}>{`VOL. ${pad3(latestWeekly.data.vol)} · ${fmtDate(latestWeekly.data.date)}`}</a>
         <div class="letter-meta">
           <span class="line"></span>
           <span>{`VOL. ${pad3(latestWeekly.data.vol)} · ${fmtVolDate(latestWeekly.data.date)}`}</span>
@@ -427,21 +433,28 @@ const voiceMembers: Record<string, { name: string; no: string; role?: string; ye
       <div class="archive-head">
         <h4>PAST LETTERS · 지난 편지들</h4>
         {pastWeeklies.length > 0 ? (
-          <div class="meta">{`${pad3(pastWeeklies[0].data.vol)} → ${pad3(pastWeeklies[pastWeeklies.length - 1].data.vol)} · SHOWING ${pastWeeklies.length} OF ${weekly.length}`}</div>
+          <div class="meta">{`${pad3(pastWeeklies[0].data.vol)} → ${pad3(pastWeeklies[pastWeeklies.length - 1].data.vol)} · SHOWING ${pastWeeklies.length} OF ${rootWeeklies.length}`}</div>
         ) : (
           <div class="meta">아직 지난 편지가 없습니다 · 첫 호입니다</div>
         )}
       </div>
       <div class="archive-list">
         {pastWeeklies.map((entry) => (
-          <div class="archive-item">
+          <a class="archive-item" href={`/vol/${pad3(entry.data.vol)}/`}>
             <span class="num">{`N°${pad3(entry.data.vol)}`}</span>
             <span class="title">{entry.data.title}</span>
             <span class="date">{fmtDate(entry.data.date)}</span>
             <span class="arr">→</span>
-          </div>
+          </a>
         ))}
       </div>
+      {newerWeeklies.length > 0 && (
+        <div class="archive-newer">
+          {newerWeeklies.map((entry) => (
+            <a class="archive-new-link" href={`/vol/${pad3(entry.data.vol)}/`}>{`새 편지 · VOL. ${pad3(entry.data.vol)} ${entry.data.title} →`}</a>
+          ))}
+        </div>
+      )}
     </div>
 
     <!-- 편지 모음 책 내려받기 -->
@@ -1211,6 +1224,9 @@ const voiceMembers: Record<string, { name: string; no: string; role?: string; ye
 
 <style>
   .letterbook { display: grid; grid-template-columns: 260px 1fr; gap: 56px; align-items: center; margin-top: 72px; scroll-margin-top: 130px; }
+  .archive-newer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; margin-top: 14px; }
+  .archive-new-link { font-family: 'JetBrains Mono', 'Noto Sans KR', monospace; font-size: 11px; letter-spacing: 0.04em; color: var(--ink-mute); transition: color 0.3s; }
+  .archive-new-link:hover { color: var(--sunset-dp); }
   .letterbook-cover { display: block; }
   .letterbook-cover img { display: block; width: 100%; height: auto; box-shadow: 0 24px 44px -20px rgba(59, 48, 37, 0.5); transition: transform 0.3s; }
   .letterbook-cover:hover img { transform: translateY(-4px); }

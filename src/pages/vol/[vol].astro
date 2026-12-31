@@ -1,0 +1,303 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import siteGeneral from '../../content/site/general.json';
+
+// 모든 주간 레터(src/content/weekly/*.md)가 /vol/042/ · /vol/041/ … 고유 URL을 갖는다.
+// 회차별 표지·문구·테라피스트 한 마디는 각 weekly .md 프런트매터에 고정 저장된 값을 쓰고,
+// 값이 없는 옛 회차는 12/18 기준 fallback(성당 표지 · 민정미 한 마디)을 쓴다.
+// → 새 회차(VOL. 043 …)를 추가해도 기존 /vol/042/ · /vol/041/ … 는 바이트 하나 안 바뀐다.
+export async function getStaticPaths() {
+  const weekly = await getCollection('weekly');
+  return weekly.map((entry) => ({
+    params: { vol: String(entry.data.vol).padStart(3, '0') },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const pad3 = (n: number) => String(n).padStart(3, '0');
+const fmtDate = (d: Date) => `${d.getFullYear()} · ${pad2(d.getMonth() + 1)} · ${pad2(d.getDate())}`;
+const fmtVolDate = (d: Date) => `${fmtDate(d)} · FRIDAY`;
+
+const entryVol = pad3(entry.data.vol);
+const volLabel = `VOL. ${entryVol}`;
+const pageTitle = `[${volLabel}] ${entry.data.title} — 민정미의 보험테라피`;
+const description = entry.data.excerpt || `${siteGeneral.hero_subtitle}`;
+
+// 회차 고정 히어로 (VOL. 042는 2027-01-01-vol-42.md 프런트매터에 박혀 있음)
+const heroImage = entry.data.hero_image || '/images/hero-xmas.jpg';
+const heroAlt = entry.data.hero_alt || siteGeneral.hero_image_alt;
+const heroCaption = entry.data.hero_caption || siteGeneral.hero_image_caption;
+const heroCredit = entry.data.hero_credit || siteGeneral.hero_image_credit;
+const ogImage = new URL(heroImage, 'https://minjungmi.kr').href;
+const ogUrl = `https://minjungmi.kr/vol/${entryVol}/`;
+const titleLines = (entry.data.title_lines && entry.data.title_lines.length >= 3)
+  ? entry.data.title_lines
+  : [siteGeneral.hero_title_line1, siteGeneral.hero_title_line2, siteGeneral.hero_title_line3];
+const subtitle = entry.data.subtitle || entry.data.excerpt || siteGeneral.hero_subtitle;
+const snow = entry.data.snow ?? Boolean((siteGeneral as any).snow);
+
+// N°04 테라피스트의 한 마디 — 회차 프런트매터에 없으면 민정미(20년차) 한 마디 fallback
+const DEFAULT_VOICE_QUOTE = `이 일 20년 하면서
+제일 많이 들은 말이
+[아직 계셔서 다행이에요]예요.
+내년에도 그 말 들으려고
+여기 있을게요.`;
+const voiceMembers: Record<string, { name: string; no: string; role?: string; years?: string; photo: string }> = {
+  minjungmi:    { name: '민정미', no: 'N°01', role: '사랑지사 지사장', years: '20년차', photo: '/images/min3.jpg' },
+  yuktaegyeom:  { name: '육태겸', no: 'N°02', role: '사랑지사 대표', years: '20년차', photo: '/images/taegyeom.jpg' },
+  hyunjinhyun:  { name: '현진현', no: 'N°03', role: '사랑지사 전무', photo: '/images/hyun4.jpg' },
+  josuyeon:     { name: '조수연', no: 'N°04', years: '18년차', photo: '/images/yeun.jpg' },
+  choieunyoung: { name: '최은영', no: 'N°05', years: '13년차', photo: '/images/eun.jpg' },
+  choijongnam:  { name: '최종남', no: 'N°06', years: '18년차', photo: '/images/jongnam.jpg' },
+  josuhyun:     { name: '조수현', no: 'N°07', years: '1년차', photo: '/images/cho.jpg' },
+  anggyeongsu:  { name: '안경수', no: 'N°08', years: '11년차', photo: '/images/anne.jpg' },
+  yunkyungjoo:  { name: '윤경주', no: 'N°09', years: '', photo: '/images/yunkyungjoo.jpg' },
+  kimmunjin:    { name: '김문진', no: 'N°10', years: '', photo: '/images/kimmunjin.jpg' },
+};
+const voiceKey = entry.data.voice_member || 'minjungmi';
+const v = voiceMembers[voiceKey] || voiceMembers.minjungmi;
+const voiceQuote = (entry.data.voice_quote || DEFAULT_VOICE_QUOTE).trim();
+
+// 다른 호수 이동
+const allWeeklies = (await getCollection('weekly')).sort((a, b) => a.data.vol - b.data.vol);
+const idx = allWeeklies.findIndex((w) => w.data.vol === entry.data.vol);
+const older = idx > 0 ? allWeeklies[idx - 1] : null;
+const newer = idx >= 0 && idx < allWeeklies.length - 1 ? allWeeklies[idx + 1] : null;
+---
+
+<Base title={pageTitle} description={description} ogImage={ogImage} ogImageAlt={heroAlt} ogUrl={ogUrl} ogType="article" snow={snow}>
+
+<!-- NAV -->
+<nav>
+  <a class="brand" href="/"><img class="brand-logo" src="/images/icon.jpg" alt="민정미의 보험테라피" style="margin-right:0" />민정미의 보험테라피</a>
+  <ul>
+    <li><a href="/"><span class="num">01</span>홈</a></li>
+    <li><a href="#letter"><span class="num">02</span>이 편지</a></li>
+    <li><a href="#voice"><span class="num">03</span>한 마디</a></li>
+    <li><a href="/book/"><span class="num">04</span>편지 모음</a></li>
+    <li><a href="#archive"><span class="num">05</span>지난 호수</a></li>
+  </ul>
+  <div class="nav-right">
+    <span class="nav-meta">SEOUL · CHUNGMURO</span>
+    <a class="consult-btn" href="/">홈으로 →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero vol-hero">
+  <div class="hero-meta-bar">
+    <div class="cell">
+      <span class="label">ISSUE</span>
+      <span class="value">{volLabel}</span>
+    </div>
+    <div class="cell">
+      <span class="label">PUBLISHED</span>
+      <span class="value">{fmtDate(entry.data.date)} FRI</span>
+    </div>
+    <div class="cell">
+      <span class="label">LOCATION</span>
+      <span class="value">충무로 · SEOUL</span>
+    </div>
+    <div class="cell">
+      <span class="label">STATUS</span>
+      <span class="value"><span class="dot"></span>ARCHIVE</span>
+    </div>
+  </div>
+
+  <div class="hero-grid">
+    <div class="hero-photo-wrap reveal visible">
+      <div class="hero-photo" role="img" aria-label={heroAlt} style={`background-image: url('${heroImage}')`}></div>
+      <div class="hero-sticker">
+        <span class="big">Since</span>
+        <span class="sm">2006</span>
+      </div>
+      <div class="hero-photo-caption">
+        <span class="lft">{heroCaption}</span>
+        <span>{heroCredit}</span>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div>
+        <div class="hero-issue">{volLabel} — A WEEKLY LETTER</div>
+        <h1>
+          <span class="em">{titleLines[0]}</span><br>
+          {titleLines[1]}<br>
+          {titleLines[2]}
+          <span class="credit"><span class="shinhan">신한금융플러스</span> 사랑지사, 충무로에서 20년</span>
+        </h1>
+        <p class="hero-sub">{subtitle}</p>
+      </div>
+      <div class="hero-cta">
+        <a href="#letter" class="primary-link">
+          이 편지 읽기 <span class="arrow">→</span>
+        </a>
+        <a href="/" class="ghost-link">민정미의 보험테라피 홈</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- LETTER -->
+<section class="letter vol-letter" id="letter">
+  <div class="letter-container">
+    <article class="letter-featured reveal visible">
+      <div class="letter-stamp">{`VOL. ${entryVol} · Archive`}</div>
+      <div class="letter-vol-badge">{`${volLabel} · ${fmtDate(entry.data.date)}`}</div>
+      <div class="letter-meta">
+        <span class="line"></span>
+        <span>{`${volLabel} · ${fmtVolDate(entry.data.date)}`}</span>
+      </div>
+      <h3>{entry.data.title}</h3>
+      <div class="letter-body">
+        <Content />
+      </div>
+      <div class="letter-sign">
+        <div class="left">
+          <div class="from">FROM —</div>
+          <div class="name">민정미 · Min Jung Mi</div>
+        </div>
+        <div class="reading-time">{entry.data.reading_time}</div>
+      </div>
+    </article>
+
+    <!-- N°04 테라피스트의 한 마디 -->
+    <article class="m-piece m-piece-voice vol-voice reveal visible" id="voice">
+      <div class="m-piece-head">
+        <div class="m-piece-num">N°04</div>
+        <div class="m-piece-cat">테라피스트의 한 마디 · ONE LINE FROM A THERAPIST</div>
+      </div>
+      <div class="m-voice-card">
+        <div class="m-voice-photo">
+          <img src={v.photo} alt={v.name} loading="lazy" decoding="async" />
+        </div>
+        <div class="m-voice-text">
+          <div class="m-voice-meta">— {v.name} · {v.no}{v.role ? ` · ${v.role}` : ''}{v.years ? ` · ${v.years}` : ''}</div>
+          <blockquote class="m-voice-quote">
+            “{voiceQuote.split('\n').map((l, i, arr) => <Fragment>{l}{i < arr.length - 1 && <br />}</Fragment>)}”
+          </blockquote>
+          <div class="m-voice-foot">{`${volLabel} · ${fmtDate(entry.data.date)}`}</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 읽기 · 내려받기 · 인쇄 -->
+    <div class="vol-actions reveal visible">
+      <a class="primary-link" href="/book/" target="_blank" rel="noopener">편지 모음 책장 넘겨 보기 <span class="arrow">→</span></a>
+      <a class="ghost-link" href="/book/chungmuro-letters.pdf" download="충무로에서 민정미 드림.pdf">편지 모음 PDF 내려받기</a>
+      <button type="button" class="ghost-link vol-print-btn" id="volPrintBtn">이 편지 인쇄하기</button>
+    </div>
+
+    <!-- 다른 호수 이동 -->
+    <nav class="vol-nav reveal visible" aria-label="다른 호수 이동">
+      <div class="vol-nav-row">
+        <a class="ghost-link" href="/">← 홈으로</a>
+        {older && <a class="ghost-link" href={`/vol/${pad3(older.data.vol)}/`}>{`← VOL. ${pad3(older.data.vol)} ${older.data.title}`}</a>}
+        {newer && <a class="ghost-link" href={`/vol/${pad3(newer.data.vol)}/`}>{`VOL. ${pad3(newer.data.vol)} ${newer.data.title} →`}</a>}
+      </div>
+    </nav>
+
+    <div class="archive vol-archive reveal visible" id="archive">
+      <div class="archive-head">
+        <h4>PAST LETTERS · 지난 편지들</h4>
+        <div class="meta">{`VOL. ${pad3(allWeeklies[0].data.vol)} → ${pad3(allWeeklies[allWeeklies.length - 1].data.vol)} · ${allWeeklies.length} LETTERS`}</div>
+      </div>
+      <div class="archive-list">
+        {allWeeklies.slice().reverse().map((w) => (
+          <a class:list={["archive-item", { "is-current": w.data.vol === entry.data.vol }]} href={`/vol/${pad3(w.data.vol)}/`} aria-current={w.data.vol === entry.data.vol ? 'page' : undefined}>
+            <span class="num">{`N°${pad3(w.data.vol)}`}</span>
+            <span class="title">{w.data.title}</span>
+            <span class="date">{fmtDate(w.data.date)}</span>
+            <span class="arr">→</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <h2>보험은, 사실<br>한 통의 <span class="em">긴 편지</span>입니다.</h2>
+  </div>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>민정미의 보험테라피</h3>
+      <span class="en">INSURANCE THERAPY · BY THE THERAPISTS OF CHUNGMURO</span>
+      <p>신한금융플러스 사랑지사 · 지사장 민정미. 서울 중구 충무로에서 20년, 매주 금요일 한 통의 편지를 씁니다.</p>
+    </div>
+    <div class="footer-col">
+      <h4>This Letter</h4>
+      <ul>
+        <li><a href="/">민정미의 보험테라피 홈</a></li>
+        <li><a href="#letter">{`${volLabel} ${entry.data.title}`}</a></li>
+        <li><a href="#voice">테라피스트의 한 마디</a></li>
+        <li><a href="/book/">편지 모음 책</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Channels</h4>
+      <ul>
+        <li><a href="https://www.youtube.com/@%EB%B3%B4%ED%97%98%ED%85%8C%EB%9D%BC%ED%94%BC-min" target="_blank" rel="noopener">YouTube ↗</a></li>
+        <li><a href="https://www.instagram.com/minssem_insuretherapy/" target="_blank" rel="noopener">Instagram ↗</a></li>
+        <li><a href="https://open.kakao.com/o/pNVKJFoi" target="_blank" rel="noopener">Kakao Ch. ↗</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="tel:+821050239420">010 · 5023 · 9420</a></li>
+        <li><a href="mailto:mjm44600@naver.com">mjm44600@naver.com</a></li>
+        <li>신한금융플러스 사랑지사 · 지사장 민정미</li>
+        <li>서울 중구 충무로</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2027 MIN JUNG MI · INSURANCE THERAPISTS</div>
+    <div>{`${volLabel} · ${fmtDate(entry.data.date)} · A LONG LETTER, EVERY FRIDAY`}</div>
+  </div>
+</footer>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('volPrintBtn');
+    if (btn) btn.addEventListener('click', function () { window.print(); });
+  })();
+</script>
+</Base>
+
+<style>
+  .vol-hero { min-height: auto; padding-bottom: 72px; }
+  .vol-letter { padding-top: 80px; padding-bottom: 96px; }
+  .vol-voice { margin-top: 48px; background: #FFFAEE; }
+  .vol-actions {
+    margin-top: 44px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px;
+  }
+  .vol-print-btn {
+    background: none; border: 0; border-bottom: 1px solid var(--ink-soft);
+    font-family: inherit; cursor: pointer; line-height: inherit;
+  }
+  .vol-nav { margin-top: 40px; }
+  .vol-nav-row { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
+  .vol-archive { margin-top: 64px; }
+  .vol-archive .archive-item.is-current { background: rgba(194, 110, 62, 0.06); padding-left: 16px; }
+  .vol-archive .archive-item.is-current .title { color: var(--sunset-dp); }
+  @media (max-width: 900px) {
+    .vol-letter { padding-top: 52px; padding-bottom: 64px; }
+    .vol-voice { padding: 32px 24px; }
+  }
+  @media print {
+    nav, .vol-actions, .vol-nav, .vol-archive, footer, .hero-sticker { display: none !important; }
+    .hero { min-height: auto; padding: 0 0 24px; }
+    .letter { background: #fff; padding: 0; }
+    .letter-featured { box-shadow: none; border: 0; padding: 24px 0; }
+  }
+</style>

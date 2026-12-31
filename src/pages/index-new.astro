@@ -16,8 +16,11 @@ const press = (await getCollection('press')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 
-const latestWeekly  = weekly[0];
-const pastWeeklies  = weekly.slice(1, 7);
+// 루트(초안 포함)는 2026-12-18 발송분(VOL. 041)에 고정 — 새 회차가 대표 편지를 덮지 않는다.
+const ROOT_CUTOFF = new Date('2026-12-18T23:59:59+09:00');
+const rootWeeklies = weekly.filter((entry) => entry.data.date.valueOf() <= ROOT_CUTOFF.valueOf());
+const latestWeekly  = rootWeeklies[0];
+const pastWeeklies  = rootWeeklies.slice(1, 7);
 const currentIssue  = monthly[0];
 const pastIssues    = monthly.slice(1);
 
@@ -403,19 +406,19 @@ const fmtVolDate = (d: Date) => `${fmtDate(d)} · FRIDAY`;
       <div class="archive-head">
         <h4>PAST LETTERS · 지난 편지들</h4>
         {pastWeeklies.length > 0 ? (
-          <div class="meta">{`${pad3(pastWeeklies[0].data.vol)} → ${pad3(pastWeeklies[pastWeeklies.length - 1].data.vol)} · SHOWING ${pastWeeklies.length} OF ${weekly.length}`}</div>
+          <div class="meta">{`${pad3(pastWeeklies[0].data.vol)} → ${pad3(pastWeeklies[pastWeeklies.length - 1].data.vol)} · SHOWING ${pastWeeklies.length} OF ${rootWeeklies.length}`}</div>
         ) : (
           <div class="meta">아직 지난 편지가 없습니다 · 첫 호입니다</div>
         )}
       </div>
       <div class="archive-list">
         {pastWeeklies.map((entry) => (
-          <div class="archive-item">
+          <a class="archive-item" href={`/vol/${pad3(entry.data.vol)}/`}>
             <span class="num">{`N°${pad3(entry.data.vol)}`}</span>
             <span class="title">{entry.data.title}</span>
             <span class="date">{fmtDate(entry.data.date)}</span>
             <span class="arr">→</span>
-          </div>
+          </a>
         ))}
       </div>
     </div>

@@ -30,6 +30,11 @@ const site = defineCollection({
   }),
 });
 
+const VOICE_MEMBERS = [
+  'minjungmi', 'yuktaegyeom', 'josuyeon', 'choieunyoung',
+  'choijongnam', 'hyunjinhyun', 'josuhyun', 'anggyeongsu', 'yunkyungjoo', 'kimmunjin',
+] as const;
+
 const weekly = defineCollection({
   type: 'content',
   schema: z.object({
@@ -42,6 +47,17 @@ const weekly = defineCollection({
       text: z.string().optional(),
     }).optional(),
     reading_time: z.string().default('4 MIN READ'),
+    // 회차별 전용 페이지(/vol/{vol}/) 전용 고정 메타 — 회차마다 여기 박아 둔다.
+    // (루트 `/`는 general.json 12/18 값을 쓰고, 이 값들이 루트를 덮지 않는다)
+    hero_image: z.string().optional(),
+    hero_caption: z.string().optional(),
+    hero_credit: z.string().optional(),
+    hero_alt: z.string().optional(),
+    title_lines: z.array(z.string()).optional(),
+    subtitle: z.string().optional(),
+    voice_member: z.enum(VOICE_MEMBERS).optional(),
+    voice_quote: z.string().optional(),
+    snow: z.boolean().optional(),
   }),
 });
 
